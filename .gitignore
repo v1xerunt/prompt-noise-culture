@@ -1,0 +1,11 @@
+# data are distributed through Zenodo, not this repository
+data/
+answers/
+results/
+figures/out/
+figures/derived.json
+
+__pycache__/
+*.pyc
+*.tmp
+.DS_Store

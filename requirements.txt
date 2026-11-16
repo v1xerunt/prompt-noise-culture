@@ -1,0 +1,10 @@
+# analysis, figures and tables (CPU)
+numpy
+scipy
+pandas
+matplotlib
+
+# prompt construction, translation and answer generation (GPU)
+torch
+transformers
+vllm
