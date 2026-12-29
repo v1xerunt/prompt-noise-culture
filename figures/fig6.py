@@ -9,7 +9,7 @@ Pw = rjson("pew_main.json"); NA = rjson("native_advantage.json")
 cueW, cueP = cue_rows("wvs"), cue_rows("pew")
 order = [n for _, n, _, _ in WVS_ORDER]
 
-fig = plt.figure(figsize=(W2, 118 * MM))
+fig = plt.figure(figsize=(W2, 112 * MM))
 G = gs.GridSpec(2, 2, figure=fig, width_ratios=[1, 1.45], height_ratios=[1, 0.9], wspace=0.32, hspace=0.62,
                 left=0.142, right=0.985, bottom=0.1, top=0.9)
 

@@ -79,8 +79,8 @@ ax.remove()
 ax = fig.add_subplot(bot[2])
 im = ax.imshow(Rp, cmap=cmap, norm=TwoSlopeNorm(0, -0.5, 0.5), aspect="auto")
 n = len(models)
-ax.set_xticks(range(n)); ax.set_xticklabels([disp[m] for m in models], rotation=90, fontsize=5.2)
-ax.set_yticks(range(n)); ax.set_yticklabels([disp[m] for m in models], fontsize=5.2)
+ax.set_xticks(range(n - 1)); ax.set_xticklabels([disp[m] for m in models[:-1]], rotation=90, fontsize=5.2)
+ax.set_yticks(range(1, n)); ax.set_yticklabels([disp[m] for m in models[1:]], fontsize=5.2)
 ax.tick_params(length=0, pad=1)
 for s in ax.spines.values():
     s.set_visible(False)
@@ -90,7 +90,7 @@ ax.grid(which="minor", color="white", lw=0.5); ax.tick_params(which="minor", len
 cax = ax.inset_axes([0.52, 0.80, 0.42, 0.035])
 cb = fig.colorbar(im, cax=cax, orientation="horizontal"); cb.set_ticks([-0.5, 0, 0.5]); cb.outline.set_visible(False)
 cb.ax.tick_params(length=1.5, labelsize=5.4); cb.ax.set_title(f"correlation (mean {RS['mean']:.2f})", fontsize=5.6, pad=3, fontweight="normal", loc="center")
-ax.set_title("Wording effects are not shared across models", fontsize=6.5, pad=6)
+ax.set_title("Wording effects are weakly shared across models", fontsize=6.5, pad=6)
 
 # ---------- e: interaction noise by language ----------
 ax = fig.add_subplot(bot[0])

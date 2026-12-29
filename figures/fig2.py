@@ -7,7 +7,7 @@ W = rjson("wvs_main.json"); Pw = rjson("pew_main.json")
 d = json.load(open(os.path.join(HERE, "derived.json")))
 hum = human_cross()
 
-fig = plt.figure(figsize=(W2, 104 * MM))
+fig = plt.figure(figsize=(W2, 98 * MM))
 G = gs.GridSpec(2, 3, figure=fig, width_ratios=[1.55, 1.0, 1.0], height_ratios=[1, 1], wspace=0.42, hspace=0.62,
                 left=0.138, right=0.985, bottom=0.08, top=0.925)
 

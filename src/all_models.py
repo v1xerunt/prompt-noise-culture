@@ -97,8 +97,9 @@ M = np.array([[np.corrcoef(RES[a], RES[b])[0, 1] for b in keys] for a in keys]) 
 if M is not None:
     iu = np.triu_indices(len(keys), 1)
     X = np.stack([RES[m] / RES[m].std() for m in keys])
+    r2 = lambda y, A: float(1 - ((y - A @ np.linalg.lstsq(A, y, rcond=None)[0]) ** 2).sum() / (y ** 2).sum())
     out["resid"] = dict(models=keys, corr=M.tolist(), mean=float(M[iu].mean()), min=float(M[iu].min()), max=float(M[iu].max()),
-                        r2_others={m: float(np.corrcoef(X[i], np.delete(X, i, 0).mean(0))[0, 1] ** 2) for i, m in enumerate(keys)})
+                        r2_others={m: r2(X[i], np.delete(X, i, 0).T) for i, m in enumerate(keys)})     # regression on all other models
 
 
 def kendall(x, y):

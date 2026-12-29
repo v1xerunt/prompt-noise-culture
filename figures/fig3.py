@@ -136,7 +136,7 @@ for j, (key, lim, tick, lab) in enumerate([("V", (0.15, 5), [0.2, 0.5, 1, 2, 4],
         ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xticks(tick); ax.set_xticklabels([f"{t:g}" for t in tick]); ax.set_yticks(tick); ax.set_yticklabels([f"{t:g}" for t in tick]); ax.minorticks_off()
     ax.set_xlim(lim); ax.set_ylim(lim)
-    ax.set_xlabel("Observed on four\nheld-out templates"); ax.set_ylabel(f"Expected {lab}")
+    ax.set_xlabel("Observed on four\nheld-out templates"); ax.set_ylabel(f"Estimated {lab}")
     hgrid(ax)
     if key == "V":
         ax.legend([Line2D([], [], ls="none", marker="o", ms=3.4, mfc="white", mec=NOISE, mew=1.0), Line2D([], [], ls="none", marker="o", ms=3.4, color=SIGNAL)],
