@@ -1,6 +1,6 @@
 # Prompt noise masquerades as culture when language models stand in for human populations
 
-Code for the paper *Prompt noise masquerades as culture when language models stand in for human populations* (Gao, Shi, Hu and Harrison).
+Code for the paper *Prompt noise masquerades as culture when language models stand in for human populations* (Gao, Shi, Harrison and Hu).
 
 Multilingual evaluations of LLM values usually pose each survey question with one prompt per language. We pose every
 item through six equivalent prompt templates in every language, decompose the answers into a stable language effect,
@@ -78,7 +78,7 @@ for f in fig1 fig2 fig3 fig4 fig5 fig6 fig7 ed_figs make_tables; do python $f.py
 ```
 @article{gao2026promptnoise,
   title  = {Prompt noise masquerades as culture when language models stand in for human populations},
-  author = {Gao, Junyi and Shi, Yu and Hu, Pingzhao and Harrison, Ewen M.},
+  author = {Gao, Junyi and Shi, Yu and Harrison, Ewen M. and Hu, Pingzhao},
   year   = {2026},
   note   = {Manuscript under review}
 }
