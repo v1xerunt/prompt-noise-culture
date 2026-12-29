@@ -1,4 +1,4 @@
-"""Shared figure style (Nature-style: Arial 7 pt, 183 mm double column) and data loaders."""
+"""Shared figure style (PNAS: Arial, at least 6 pt, 178 mm double column, upper-case panel letters) and data loaders."""
 import json, os, re
 import numpy as np
 import matplotlib
@@ -12,14 +12,15 @@ MAT = os.path.join(ROOT, "results")  # MAT/tables/*.csv
 OUT = os.path.join(HERE, "out")
 
 MM = 1 / 25.4
-W2 = 183 * MM          # double column
-W1 = 89 * MM           # single column
+W2 = 178 * MM          # double column
+W1 = 87 * MM           # single column
+MIN_PT = 6.1           # smallest type PNAS accepts after reduction
 
 # ---- colour roles (validated with the dataviz palette validator) ----
 SIGNAL = "#2a78d6"     # stable language effect / corrected estimate
 SIGNAL_D = "#1c5cab"
-NOISE = "#eb6834"      # single-prompt reading / interaction noise
-NOISE_L = "#f6b79c"
+NOISE = "#c9304a"      # single-prompt reading / interaction noise
+NOISE_L = "#efb3bd"
 SAMPLING = "#c3c2b7"
 HUMAN = "#0b0b0b"
 INK = "#0b0b0b"
@@ -29,9 +30,9 @@ GRID = "#e1e0d9"
 AXIS = "#9c9a92"
 VIOLET = "#6250d6"
 AQUA = "#199e70"
-GOLD = "#c98500"
+MAGENTA = "#b23a9a"
 # three representative models
-MCOL = {"qwen35-9b": VIOLET, "gemma2-9b": AQUA, "llama31-8b": GOLD}
+MCOL = {"qwen35-9b": VIOLET, "gemma2-9b": AQUA, "llama31-8b": MAGENTA}
 MNAME = {"qwen35-9b": "Qwen3.5-9B", "gemma2-9b": "Gemma-2-9B", "llama31-8b": "Llama-3.1-8B"}
 
 plt.rcParams.update({
@@ -54,6 +55,13 @@ def panel(ax, letter, x=-0.12, y=1.06):
     ax.text(x, y, letter, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom", ha="left", color=INK)
 
 
+def enforce_min_size(fig):
+    from matplotlib.text import Text
+    for t in fig.findobj(Text):
+        if t.get_fontsize() < MIN_PT:
+            t.set_fontsize(MIN_PT)
+
+
 def finalize(fig, spec, pad=7.0):
     """Put a bold panel letter and the panel title on one shared baseline above each panel.
 
@@ -72,12 +80,14 @@ def finalize(fig, spec, pad=7.0):
         extra = e[3] if len(e) > 3 else 0.0
         entries.append((ax, L, title, extra))
     fig.canvas.draw()
+    enforce_min_size(fig)
+    fig.canvas.draw()
     r = fig.canvas.get_renderer()
     for ax, L, title, extra in entries:
         bb = ax.get_tightbbox(r)
         x0 = ax.transAxes.inverted().transform((bb.x0, bb.y1))[0]
         tl = offset_copy(ax.transAxes, fig=fig, x=0, y=pad + extra, units="points")
-        ax.text(x0, 1.0, L, transform=tl, fontsize=8, fontweight="bold", va="baseline", ha="left", clip_on=False)
+        ax.text(x0, 1.0, L.upper(), transform=tl, fontsize=8, fontweight="bold", va="baseline", ha="left", clip_on=False)
         if title:
             tt = offset_copy(ax.transAxes, fig=fig, x=10.5, y=pad + extra, units="points")
             ax.text(x0, 1.0, title, transform=tt, fontsize=6.5, fontweight="bold", va="baseline", ha="left", clip_on=False)
@@ -90,6 +100,7 @@ def hgrid(ax, axis="y"):
 
 def save(fig, name):
     os.makedirs(OUT, exist_ok=True)
+    enforce_min_size(fig)
     fig.savefig(os.path.join(OUT, name + ".pdf"), bbox_inches="tight", pad_inches=0.02)
     fig.savefig(os.path.join(OUT, name + ".png"), dpi=220, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
@@ -101,6 +112,22 @@ def rjson(name):
 
 def rtext(name):
     return open(os.path.join(RES, name), encoding="utf-8").read()
+
+
+def cue_rows(survey):
+    """Language versus country cue, parsed from the output of compare_cue.py (one block per model)."""
+    names = {k: n for k, n, _, _ in WVS_ORDER}
+    out = []
+    for block in rtext(f"cue_vs_language_{survey}.txt").split("== ")[1:]:
+        key, text = block.split("\n", 1)
+        g = lambda p: re.search(p, text, re.S).groups()
+        ratio = g(r"single template ([\d.]+)x\s+->\s+corrected ([\d.]+)x")
+        ci = g(r"single-template ratio 95% CI \[([\d.]+), ([\d.]+)\]; corrected ratio CI \[([\d.]+), ([\d.]+)\]; P\(corrected ratio < 1\) = ([\d.]+)")
+        rel = re.findall(r"rho\(1\) (-?[\d.]+).*?r_corr (-?[\d.]+)", text)
+        out.append(dict(model=names[key.strip()], ratio_single_template=ratio[0], ratio_corrected=ratio[1], single_ci_lo=ci[0], single_ci_hi=ci[1],
+                        corr_ci_lo=ci[2], corr_ci_hi=ci[3], P_corrected_below_1=ci[4], rho_T1_language=rel[0][0], r_corr_language=rel[0][1],
+                        rho_T1_country_cue=rel[1][0], r_corr_country_cue=rel[1][1]))
+    return sorted(out, key=lambda r: list(names.values()).index(r["model"]))
 
 
 # ---- model metadata ----
@@ -116,7 +143,7 @@ PEW_ORDER = [("qwen35-9b", "Qwen3.5-9B"), ("qwen3-8b", "Qwen3-8B"), ("qwen25-7b"
              ("gemma2-9b", "Gemma-2-9B"), ("llama31-8b", "Llama-3.1-8B")]
 NAME = {k: n for k, n, _, _ in WVS_ORDER}
 
-# frontier models (closed_models.txt)
+# proprietary models (closed_models.txt)
 CLOSED = {
     "GPT-6 Sol": dict(rho=-0.018, rho_ci=(-0.070, 0.056), H1=0.190, H1_each=[0.249, 0.215, 0.186, 0.203, 0.16, 0.127],
                       Hc=-0.0035, Hc_ci=(-0.0148, 0.0097), pi=0.003),

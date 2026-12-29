@@ -21,7 +21,7 @@ run "shared noise"    python shared_noise.py > $O/shared_noise.txt
 run "budget"          python budget.py $(for m in $THREE; do echo forced_$m; done) > $O/budget.txt
 run "native adv"      python analyze_conclusions.py $(f "$THREE" $G forced_) --out $O/native_advantage.json > $O/native_advantage.txt
 : > $O/cue_vs_language_wvs.txt
-for m in gemma2-9b gemma3-4b llama31-8b mistral-7b-v03 olmo2-7b-inst phi35-mini qwen25-7b qwen3-8b qwen35-2b qwen35-4b qwen35-9b gemma2-27b qwen25-32b qwen3-32b qwen25-72b llama31-70b; do
+for m in $MAIN; do
   echo "== $m" >> $O/cue_vs_language_wvs.txt
   run "cue $m" python compare_cue.py $G/forced_$m.jsonl $G/cue_forced_$m.jsonl >> $O/cue_vs_language_wvs.txt
 done
@@ -44,5 +44,6 @@ run "pew pos bias"    python position_bias.py $THREE >> $O/position_bias.txt
 : > $O/cue_vs_language_pew.txt
 for m in $THREE; do echo "== $m" >> $O/cue_vs_language_pew.txt; run "pew cue $m" python compare_cue.py $GP/forced_$m.jsonl $GP/cue_forced_$m.jsonl >> $O/cue_vs_language_pew.txt; done
 unset CULTURE_SET
+run "all models"      python all_models.py
 run "proprietary"     python analyze_proprietary.py ../answers/proprietary/gpt6-sol.jsonl ../answers/proprietary/claude-haiku-5.5.jsonl > $O/proprietary_models.txt
 echo "all final results in $O"

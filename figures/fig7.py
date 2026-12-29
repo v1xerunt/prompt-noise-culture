@@ -37,8 +37,8 @@ for line in rtext("deviation_style.txt").splitlines():
     if m and cur:
         shift[cur][m.group(1)] = float(m.group(3))
 
-fig = plt.figure(figsize=(W2, 58 * MM))
-G = gs.GridSpec(1, 4, figure=fig, width_ratios=[1.15, 1.0, 0.95, 1.2], wspace=0.55, left=0.06, right=0.99, bottom=0.2, top=0.86)
+fig = plt.figure(figsize=(W2, 66 * MM))
+G = gs.GridSpec(1, 4, figure=fig, width_ratios=[1.0, 0.95, 0.95, 1.5], wspace=0.55, left=0.06, right=0.995, bottom=0.2, top=0.86)
 
 # ---------- a: stable deviation by resource class ----------
 ax = fig.add_subplot(G[0])
@@ -47,15 +47,14 @@ for j, k in enumerate(M3):
     W = WD["wide_" + k]
     for l, v in zip(W["langs"], W["true"]):
         x = RESC[l] + (j - 1) * 0.18 + rng.uniform(-0.05, 0.05)
-        ax.plot(x, max(v, 1e-4) * 1000, "o", ms=3.0, color=MCOL[k], mec="white", mew=0.3, alpha=0.95, zorder=3)
+        ax.plot(x, max(v, 0) ** 0.5, "o", ms=3.0, color=MCOL[k], mec="white", mew=0.3, alpha=0.95, zorder=3)
 for c in range(1, 6):
-    vals = [WD["wide_" + k]["true"][i] * 1000 for k in M3 for i, l in enumerate(WD["wide_" + k]["langs"]) if RESC[l] == c]
+    vals = [max(WD["wide_" + k]["true"][i], 0) ** 0.5 for k in M3 for i, l in enumerate(WD["wide_" + k]["langs"]) if RESC[l] == c]
     ax.plot([c - 0.33, c + 0.33], [np.median(vals)] * 2, color=INK, lw=1.0, zorder=4)
-ax.set_yscale("log"); ax.set_ylim(0.7, 60)
-ax.set_yticks([1, 3, 10, 30]); ax.set_yticklabels(["1", "3", "10", "30"]); ax.minorticks_off()
+ax.set_ylim(0, 0.31); ax.set_yticks([0, 0.05, 0.1, 0.15, 0.2])
 ax.set_xlim(5.5, 0.5); ax.set_xticks([5, 4, 3, 2, 1]); ax.set_xticklabels(["5\nhigh", "4", "3", "2", "1\nlow"])
 ax.set_xlabel("Language resource class")
-ax.set_ylabel(r"Stable language deviation ($\times10^{-3}$)")
+ax.set_ylabel("Stable deviation (scale units)")
 hgrid(ax)
 hd = [Line2D([], [], ls="none", marker="o", ms=3.2, color=MCOL[k]) for k in M3]
 ax.legend(hd, [MNAME[k] for k in M3], fontsize=5.2, loc="upper left", borderaxespad=0.1)
@@ -66,19 +65,16 @@ ax = fig.add_subplot(G[1])
 for k in M3:
     for l, (q, g, n) in t3[k].items():
         lo = l in LOW
-        ax.plot(q, n, "o", ms=3.4 if lo else 2.8, color=MCOL[k], mec="white", mew=0.3, alpha=1 if lo else 0.7, zorder=3)
+        ax.plot((max(q, 0) / 1000) ** 0.5, (max(n, 0) / 1000) ** 0.5, "o", ms=3.4 if lo else 2.8, color=MCOL[k], mec="white", mew=0.3, alpha=1 if lo else 0.7, zorder=3)
         if lo and k == "llama31-8b":
             pass
-ax.plot([0.8, 80], [0.8, 80], color=AXIS, lw=0.5, zorder=1)
-ax.set_xscale("log"); ax.set_yscale("log")
-ax.set_xlim(0.8, 80); ax.set_ylim(0.8, 80)
-ax.set_xticks([1, 3, 10, 30]); ax.set_xticklabels(["1", "3", "10", "30"])
-ax.set_yticks([1, 3, 10, 30]); ax.set_yticklabels(["1", "3", "10", "30"]); ax.minorticks_off()
+ax.plot([0, 0.25], [0, 0.25], color=AXIS, lw=0.5, zorder=1)
+ax.set_xlim(0, 0.25); ax.set_ylim(0, 0.25); ax.set_xticks([0, 0.1, 0.2]); ax.set_yticks([0, 0.1, 0.2])
 ax.set_xlabel("Stable deviation, LLM translation")
 ax.set_ylabel("Stable deviation, NLLB-200")
-ax.text(1.0, 60, "16 languages\n× 3 models", fontsize=5.4, color=INK2, va="top")
+ax.text(0.01, 0.243, "16 languages\n× 3 models", fontsize=5.4, color=INK2, va="top")
 hgrid(ax)
-ax.set_title("Not a translation artefact", fontsize=6.5, pad=6)
+ax.set_title("Not a translation artifact", fontsize=6.5, pad=6)
 
 # ---------- c: own country vs other countries ----------
 ax = fig.add_subplot(G[2])
@@ -89,8 +85,8 @@ for j, k in enumerate(M3):
         ax.plot([x, x], [oth, own], color=MCOL[k], lw=0.8, zorder=2)
         ax.plot(x, oth, "o", ms=3.4, mfc="white", mec=MCOL[k], mew=0.9, zorder=3)
         ax.plot(x, own, "o", ms=3.6, color=MCOL[k], mec="white", mew=0.4, zorder=3)
-ax.set_xticks(range(3)); ax.set_xticklabels([MNAME[k].replace("-", "-\n", 1) for k in M3], fontsize=5.5)
-ax.set_ylim(0, 0.45); ax.set_xlim(-0.55, 2.55)
+ax.set_xticks(range(3)); ax.set_xticklabels(["Qwen", "Gemma", "Llama"], fontsize=5.5)
+ax.set_ylim(0, 0.5); ax.set_xlim(-0.55, 2.55)
 ax.set_ylabel("Correlation of model deviation\nwith human deviation")
 hd = [Line2D([], [], ls="none", marker="o", ms=3.4, color=INK2), Line2D([], [], ls="none", marker="o", ms=3.4, mfc="white", mec=INK2)]
 ax.legend(hd, ["own country", "other 15 countries"], fontsize=5.2, loc="upper right", borderaxespad=0.1)
@@ -108,10 +104,14 @@ for k in M3:
     if k == "llama31-8b":
         ax.plot(x, v, color=MCOL[k], lw=0.6, zorder=2)
 ax.axvspan(x[-4] - 0.5, x[-1] + 0.5, color="#f1f0eb", zorder=0, lw=0)
-ax.set_xticks(x); ax.set_xticklabels(langs, fontsize=4.9, rotation=90)
-ax.set_xlim(-0.6, len(langs) - 0.4); ax.set_ylim(-0.2, 0.16)
+ax.set_xticks(x); ax.set_xticklabels(langs, fontsize=4.9, rotation=0)
+for i_, tl in enumerate(ax.get_xticklabels()):
+    if i_ % 2:
+        tl.set_y(-0.045)
+ax.set_xlabel("Prompt language")
+ax.set_xlim(-0.6, len(langs) - 0.4); ax.set_ylim(-0.2, 0.18)
 ax.set_ylabel("Mean shift along the scale\n(scale units)")
-ax.text(x[-3] + 0.5, 0.155, "low-\nresource", fontsize=5.3, color=INK2, ha="center", va="top")
+ax.text(x[-3] + 0.5, 0.175, "low\nresource", fontsize=5.3, color=INK2, ha="center", va="top")
 hgrid(ax)
 ax.set_title("A uniform shift in one model", fontsize=6.5, pad=6)
 

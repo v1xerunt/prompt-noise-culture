@@ -56,15 +56,4 @@ for m in ["gemma2-9b", "qwen35-9b", "llama31-8b"]:
         P = M - M.mean(0, keepdims=True)
         xs += P[:, 0].tolist(); ys += P[:, 1].tolist()
     out[f"scatter_{m}"] = [xs, ys]
-# (c) residual correlation matrix (11 models)
-models = ["qwen35-2b", "qwen35-4b", "qwen35-9b", "qwen25-7b", "qwen3-8b", "gemma3-4b", "gemma2-9b", "llama31-8b",
-          "mistral-7b-v03", "olmo2-7b-inst", "phi35-mini"]
-RES = {}
-for m in models:
-    C = cells(m); qs = sorted(C)
-    RES[m] = np.concatenate([(C[q] - C[q].mean(1, keepdims=True) - C[q].mean(0, keepdims=True) + C[q].mean()).ravel() for q in qs])
-R = np.array([[np.corrcoef(RES[a], RES[b])[0, 1] for b in models] for a in models])
-out["resid_models"] = models; out["resid_corr"] = R.tolist()
-iu = np.triu_indices(len(models), 1)
-print("resid corr mean", R[iu].mean())
 json.dump(out, open(os.path.join(os.path.dirname(__file__), "derived.json"), "w"))

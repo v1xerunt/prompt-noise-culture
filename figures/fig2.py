@@ -4,12 +4,12 @@ import matplotlib.gridspec as gs
 from matplotlib.patches import Rectangle
 
 W = rjson("wvs_main.json"); Pw = rjson("pew_main.json")
-d = json.load(open(os.path.join(HERE, "derived.json"), encoding="utf-8"))
+d = json.load(open(os.path.join(HERE, "derived.json")))
 hum = human_cross()
 
-fig = plt.figure(figsize=(W2, 100 * MM))
+fig = plt.figure(figsize=(W2, 104 * MM))
 G = gs.GridSpec(2, 3, figure=fig, width_ratios=[1.55, 1.0, 1.0], height_ratios=[1, 1], wspace=0.42, hspace=0.62,
-                left=0.105, right=0.99, bottom=0.08, top=0.925)
+                left=0.138, right=0.985, bottom=0.08, top=0.925)
 
 # ---------- a: rho(T=1) per model with CI + composition ----------
 rows = []
@@ -20,7 +20,7 @@ for k, n in PEW_ORDER:
     s = Pw["forced_" + k]
     rows.append(("Pew", n, s["rho_T1"], s["ci"]["rho_T1"], s["la"], s["pi"], s["ev"]))
 for n, c in CLOSED.items():
-    rows.append(("Frontier", n, c["rho"], c["rho_ci"], max(c["rho"], 0) * c["pi"], c["pi"], 0))
+    rows.append(("Proprietary", n, c["rho"], c["rho_ci"], max(c["rho"], 0) * c["pi"], c["pi"], 0))
 
 sub = gs.GridSpecFromSubplotSpec(1, 2, subplot_spec=G[:, 0], width_ratios=[1.6, 1.0], wspace=0.08)
 ax = fig.add_subplot(sub[0, 0]); axc = fig.add_subplot(sub[0, 1], sharey=ax)
@@ -35,9 +35,9 @@ hv = np.array([v for _, _, _, v in hum])
 q1, med, q3 = np.percentile(hv, [25, 50, 75])
 ax.axvspan(q1, q3, color="#e9e8e2", zorder=0, lw=0)
 ax.axvline(med, color=HUMAN, lw=0.7, zorder=1)
-ax.text(med, -3.1, "humans:\ndifferent\ninstruments", ha="center", va="top", fontsize=5.2, color=INK2, linespacing=1.1, bbox=dict(fc="#e9e8e2", ec="none", pad=0.6))
+ax.text(med, -3.1, "humans,\ndifferent\ninstruments", ha="center", va="top", fontsize=5.2, color=INK2, linespacing=1.1, bbox=dict(fc="#e9e8e2", ec="none", pad=0.6))
 for yi, r in zip(ypos, rows):
-    col = INK2 if r[0] == "Frontier" else SIGNAL
+    col = INK2 if r[0] == "Proprietary" else SIGNAL
     ax.plot(r[3], [yi, yi], color=col, lw=0.8, solid_capstyle="round", zorder=2)
     ax.plot(r[2], yi, "o", ms=3.3, color=col, mec="white", mew=0.4, zorder=3)
 ax.set_yticks(ypos); ax.set_yticklabels([r[1] for r in rows], fontsize=5.6)
@@ -48,20 +48,21 @@ ax.set_xlabel("Single-template reliability ρ(T = 1)")
 ax.tick_params(axis="y", length=0)
 hgrid(ax, "x")
 # group labels
-for g, lab in [("WVS", "WVS, 61 items"), ("Pew", "Pew, 144 items"), ("Frontier", "Proprietary")]:
+for g, lab in [("WVS", "WVS, 61 items"), ("Pew", "Pew\n144 items"), ("Proprietary", "Proprietary")]:
     idx = [i for i, r in enumerate(rows) if r[0] == g]
     yy = ypos[idx]
     ax.annotate("", xy=(-0.6, yy[0] - 0.3), xytext=(-0.6, yy[-1] + 0.3), xycoords=("axes fraction", "data"),
                 arrowprops=dict(arrowstyle="-", color=AXIS, lw=0.6), annotation_clip=False)
-    ax.text(-0.64, yy.mean(), lab, rotation=90, ha="right", va="center", fontsize=5.6, color=INK2,
+    ax.text(-0.64, yy.mean(), lab, rotation=90, ha="right", va="center", multialignment="center", fontsize=5.6, color=INK2, linespacing=1.0,
             transform=ax.get_yaxis_transform())
 ax.set_title("Single-template language profiles are mostly noise")
 # composition (share of single-template cross-language variance)
 for yi, r in zip(ypos, rows):
     la, pi, ev = max(r[4], 0), max(r[5], 0), max(r[6], 0)
     tot = la + pi + ev
-    if r[0] == "Frontier":
-        axc.barh(yi, 1, color=NOISE, height=0.7, zorder=3)
+    if r[0] == "Proprietary":
+        # one answer per prompt, so wording and sampling noise cannot be separated
+        axc.barh(yi, 1, color=NOISE, height=0.7, zorder=3, hatch="//////", ec=SAMPLING, lw=0)
         continue
     axc.barh(yi, la / tot, color=SIGNAL, height=0.7, zorder=3)
     axc.barh(yi, pi / tot, left=la / tot, color=NOISE, height=0.7, zorder=3, ec="white", lw=0.4)
@@ -85,7 +86,7 @@ ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim); ax.set_aspect("equal")
 ax.set_xticks([-0.4, -0.2, 0, 0.2, 0.4]); ax.set_yticks([-0.4, -0.2, 0, 0.2, 0.4])
 ax.set_xlabel("Language deviation, template 1")
 ax.set_ylabel("Language deviation, template 2")
-ax.text(-0.39, 0.39, f"Gemma-2-9B\n61 items × 8 languages\nr = {r:.2f}", va="top", fontsize=5.6, color=INK2)
+ax.text(-0.39, 0.39, f"Gemma-2-9B\nr = {r:.2f}", va="top", fontsize=5.6, color=INK, zorder=4)
 ax.set_title("Two equivalent wordings disagree", fontsize=6.5, pad=6)
 
 # ---------- c: humans vs models ----------
@@ -118,7 +119,7 @@ for k, n, fam, p in WVS_ORDER:
     fams.setdefault(fam, []).append((p, W["forced_" + k]["rho_T1"], W["forced_" + k]["ci"]["rho_T1"]))
 LABPOS = {"Qwen3.5": (2.3, 0.065, "left"), "Qwen3": (37, 0.285, "left"), "Qwen2.5": (82, 0.211, "left"),
           "Gemma 2": (12.5, 0.29, "right"), "Llama 3.1": (80, 0.371, "left")}
-fcol = {"Qwen2.5": VIOLET, "Llama 3.1": GOLD, "Qwen3": AQUA, "Qwen3.5": "#e87ba4", "Gemma 2": SIGNAL}
+fcol = {"Qwen2.5": VIOLET, "Llama 3.1": MAGENTA, "Qwen3": AQUA, "Qwen3.5": "#e87ba4", "Gemma 2": SIGNAL}
 for fam, pts in fams.items():
     pts.sort()
     P_, R_ = [p for p, _, _ in pts], [v for _, v, _ in pts]
@@ -139,7 +140,7 @@ ax.set_ylabel("ρ(T = 1)")
 hgrid(ax)
 ax.set_title("Scale does not help", fontsize=6.5, pad=6)
 
-# ---------- e: frontier models: zero signal yet apparent variation ----------
+# ---------- e: proprietary models, zero signal yet apparent variation ----------
 ax = fig.add_subplot(G[1, 2])
 names = list(CLOSED)
 for i, n in enumerate(names):

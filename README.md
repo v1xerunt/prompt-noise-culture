@@ -1,6 +1,6 @@
-# Prompt noise masquerades as culture in multilingual language models
+# Prompt noise masquerades as culture when language models stand in for human populations
 
-Code for the paper *Prompt noise masquerades as culture in multilingual language models* (Gao, Shi, Hu and Harrison).
+Code for the paper *Prompt noise masquerades as culture when language models stand in for human populations* (Gao, Shi, Hu and Harrison).
 
 Multilingual evaluations of LLM values usually pose each survey question with one prompt per language. We pose every
 item through six equivalent prompt templates in every language, decompose the answers into a stable language effect,
@@ -11,7 +11,9 @@ cross-lingual conclusions.
 ## Data
 
 Prompts, model answers and reference outputs are archived on Zenodo, https://doi.org/10.5281/zenodo.24285961.
-Unzip `data.zip`, `answers.zip` and `results.zip` in the repository root so that it provides
+Unzip `data.zip`, `answers.zip` and `results.zip` in the repository root so that it provides the folders below. The archive
+does not yet contain the country-cue answers of Llama-3-8B-Instruct and Qwen3-4B-Instruct-2507
+(`answers/wvs/cue_forced_llama3-8b.jsonl`, `answers/wvs/cue_forced_qwen3-4b-inst2507.jsonl`), which will be added in its next version.
 
 ```
 data/wvs/        items (with human answer distributions), stems and prompt templates for WVS
@@ -31,7 +33,7 @@ its terms.
 
 ```
 src/        prompt construction, answer generation and all analyses
-figures/    scripts that draw every figure and write the Extended Data tables of the paper
+figures/    scripts that draw every figure and write the SI Appendix tables of the paper
 ```
 
 | Step | Script |
@@ -42,12 +44,13 @@ figures/    scripts that draw every figure and write the Extended Data tables of
 | Collect answers (constrained decoding, 40 samples per prompt) | `src/gen_survey.py MODEL OUT.jsonl --forced` |
 | Variance decomposition, reliability, variation ratio, alignment | `src/analyze.py`, `src/e1_table.py` |
 | Proprietary models (one answer per prompt) | `src/analyze_proprietary.py` |
-| Predicted versus observed curves and held-out templates | `src/dstudy.py` |
+| Variation ratio and alignment as templates are added | `src/dstudy.py` |
+| All open models: prediction for held-out templates, prompt checks, residual correlation, model rankings, native-language advantage | `src/all_models.py` |
 | Translation replicates | `src/analyze_rep.py` |
 | Noise by language, cross-model sharing | `src/noise_profile.py`, `src/shared_noise.py` |
 | Option order and position bias | `src/analyze_order.py`, `src/position_bias.py` |
 | Language versus country cue | `src/compare_cue.py` |
-| Native-language advantage | `src/analyze_conclusions.py` |
+| Native-language advantage by language and template | `src/analyze_conclusions.py` |
 | 24 languages, three translators, specificity, response style | `src/analyze_wide.py`, `src/analyze_translator3.py`, `src/specificity.py`, `src/deviation_style.py` |
 | Budget allocation | `src/budget.py` |
 | Unbiasedness check of the estimators by simulation | `src/vc_cross.py` |
@@ -74,7 +77,7 @@ for f in fig1 fig2 fig3 fig4 fig5 fig6 fig7 ed_figs make_tables; do python $f.py
 
 ```
 @article{gao2026promptnoise,
-  title  = {Prompt noise masquerades as culture in multilingual language models},
+  title  = {Prompt noise masquerades as culture when language models stand in for human populations},
   author = {Gao, Junyi and Shi, Yu and Hu, Pingzhao and Harrison, Ewen M.},
   year   = {2026},
   note   = {Manuscript under review}

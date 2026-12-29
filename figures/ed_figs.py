@@ -1,4 +1,4 @@
-"""Extended Data figures: design guidance, post-training, human cross-instrument reliability, robustness."""
+"""SI Appendix figures: design guidance, post-training, human cross-instrument reliability, robustness."""
 from style import *
 import re
 import matplotlib.gridspec as gs
@@ -8,15 +8,15 @@ from matplotlib.patches import Rectangle
 W = rjson("wvs_main.json"); Pw = rjson("pew_main.json")
 
 # =============== ED1: how many templates, and how to spend a budget ===============
-fig = plt.figure(figsize=(W2, 62 * MM))
-G = gs.GridSpec(1, 3, figure=fig, width_ratios=[1.1, 1, 1.15], wspace=0.5, left=0.11, right=0.99, bottom=0.2, top=0.86)
+fig = plt.figure(figsize=(W2, 80 * MM))
+G = gs.GridSpec(1, 3, figure=fig, width_ratios=[1.1, 1, 1.15], wspace=0.5, left=0.11, right=0.99, bottom=0.15, top=0.9)
 ax = fig.add_subplot(G[0])
 rows = [(n, np.ceil(4 * (W["forced_" + k]["pi"] + W["forced_" + k]["ev"]) / W["forced_" + k]["la"])) for k, n, _, _ in WVS_ORDER]
 rows += [(n + " (Pew)", np.ceil(4 * (Pw["forced_" + k]["pi"] + Pw["forced_" + k]["ev"]) / Pw["forced_" + k]["la"])) for k, n in PEW_ORDER]
 y = np.arange(len(rows))
 for yi, (n, T) in zip(y, rows):
     ax.plot([0, T], [yi, yi], color=SIGNAL, lw=1.6, solid_capstyle="round", zorder=2)
-    ax.text(T + 0.8, yi, f"{T:.0f}", fontsize=5.0, va="center", color=INK2)
+    ax.text(T + 0.8, yi, f"{T:.0f}", fontsize=5.0, va="center", color=INK2, zorder=4, bbox=dict(fc="white", ec="none", pad=0.3))
 med = np.median([T for _, T in rows])
 ax.axvline(med, color=HUMAN, lw=0.6)
 ax.text(med + 0.5, -1.3, f"median {med:.0f}", fontsize=5.4, color=INK)
@@ -69,7 +69,7 @@ ax.text(3.0, 0.39, "budget\nof 20", fontsize=5.4, ha="center", va="top", color=I
 hgrid(ax)
 ax.set_title("Spend the budget on wordings", fontsize=6.5, pad=6)
 finalize(fig, list(zip(fig.axes, "abc")))
-save(fig, "ed1")
+save(fig, "figS1")
 
 # =============== ED2: post-training ===============
 txt = rtext("base_vs_posttrained_raw.txt")
@@ -115,7 +115,7 @@ ax.set_title("Single templates exaggerate the effect of post-training", fontsize
 ax2.set_ylabel("ρ(T = 1)"); ax2.set_ylim(0, 0.45)
 ax2.set_title("…and lowers reliability", fontsize=6.5, pad=6)
 finalize(fig, list(zip(fig.axes, "ab")))
-save(fig, "ed2")
+save(fig, "figS3")
 
 # =============== ED3: human cross-instrument reliability ===============
 hum = human_cross()
@@ -136,11 +136,11 @@ for yi, (c, t, n, r) in zip(y, hum):
     ax.text(r + 0.02, yi, f"{r:.2f} (n = {n})", fontsize=5.0, va="center", color=INK2)
 ax.set_yticks(y); ax.set_yticklabels([nice[c] for c, *_ in hum], fontsize=5.4)
 ax.set_ylim(y[-1] + 0.6, -1.4); ax.set_xlim(0, 1.25)
-ax.axvspan(0.09, 0.37, color="#fbe3d8", lw=0, zorder=0)
+ax.axvspan(0.09, 0.37, color="#fbe0e4", lw=0, zorder=0)
 
 ax.tick_params(axis="y", length=0)
 ax.set_xlabel("Correlation of country means, WVS vs Pew")
 ax.text(0.01, -1.0, "Same statement in both surveys", fontsize=5.6, ha="left", va="center", color=INK, fontweight="bold")
 ax.text(0.01, k - 0.05, "Same construct, different question format", fontsize=5.6, ha="left", va="center", color=INK2, fontweight="bold")
 hgrid(ax, "x")
-save(fig, "ed3")
+save(fig, "figS2")

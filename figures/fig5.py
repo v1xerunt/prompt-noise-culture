@@ -10,8 +10,8 @@ pb_pew = {"qwen35-9b": dict(en=-0.335, de=-0.397, fr=-0.339, ru=-0.339, es=-0.37
           "llama31-8b": dict(en=0.081, de=0.080, fr=0.032, ru=0.149, es=0.110, tr=0.090, ja=0.218, id=0.092)}
 langs = ["en", "de", "fr", "ru", "es", "tr", "ja", "id"]
 
-fig = plt.figure(figsize=(W2, 57 * MM))
-G = gs.GridSpec(1, 4, figure=fig, width_ratios=[1.25, 0.85, 1.15, 0.95], wspace=0.6, left=0.065, right=0.99, bottom=0.27, top=0.86)
+fig = plt.figure(figsize=(W2, 62 * MM))
+G = gs.GridSpec(1, 4, figure=fig, width_ratios=[1.25, 0.85, 1.15, 0.95], wspace=0.62, left=0.07, right=0.985, bottom=0.29, top=0.86)
 
 # ---------- a: position bias by language ----------
 ax = fig.add_subplot(G[0])
@@ -41,7 +41,7 @@ for j, (srv, ls) in enumerate([("Pew", "-"), ("WVS", (0, (2, 1.2)))]):
                 mec="white", mew=0.4, alpha=1 if srv == "Pew" else 0.6, zorder=3)
 ax.axhline(0, color=AXIS, lw=0.5)
 ax.set_xticks([0, 1]); ax.set_xticklabels(["same\norder", "reversed\norder"])
-ax.set_xlim(-0.35, 1.35); ax.set_ylim(-0.15, 0.7)
+ax.set_xlim(-0.35, 1.35); ax.set_ylim(-0.15, 0.92); ax.set_yticks([0, 0.2, 0.4, 0.6])
 ax.set_ylabel("Agreement of language profiles\nbetween disjoint template sets")
 hd = [Line2D([], [], color=INK2, marker="o", ms=3, lw=0.9), Line2D([], [], color=INK2, marker="s", ms=3, lw=0.9, ls=(0, (2, 1.2)), alpha=0.6)]
 ax.legend(hd, ["Pew (142 items)", "WVS (28 items)"], fontsize=5.2, loc="upper right", borderaxespad=0.1)

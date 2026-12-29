@@ -9,8 +9,8 @@ sys.path.insert(0, os.path.dirname(__file__))
 from common import D, G, LANGS, read_jsonl
 from analyze import cells
 
-models = ["gemma2-9b", "gemma3-4b", "llama31-8b", "mistral-7b-v03", "olmo2-7b-inst", "phi35-mini", "qwen25-7b",
-          "qwen3-8b", "qwen35-2b", "qwen35-4b", "qwen35-9b"]
+models = ["qwen35-2b", "qwen35-4b", "qwen35-9b", "qwen3-4b-inst2507", "qwen3-8b", "qwen3-32b", "qwen25-7b", "qwen25-32b", "qwen25-72b",
+          "gemma3-4b", "gemma2-9b", "gemma2-27b", "llama3-8b", "llama31-8b", "llama31-70b", "mistral-7b-v03", "olmo2-7b-inst", "phi35-mini"]
 items = read_jsonl(D + "/items.jsonl"); langs = list(LANGS)
 RES, LAM = {}, {}
 for m in models:

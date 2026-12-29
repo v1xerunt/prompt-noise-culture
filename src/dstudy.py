@@ -1,6 +1,8 @@
-"""D-study validation: for every subset of T templates (T = 1..6), average the subset's cells and read off
+"""D-study curves: for every subset of T templates (T = 1..6), average the subset's cells and read off
 the two headline statistics a T-template study would report; compare with the theory curves
     H_obs(T) = (s_la + (s_pi + ev)/T) / s_kappa,      r_obs(T) = r_true * sqrt(rho(T) rho_H).
+For the templates the components are estimated from, both curves follow from averaging and are not a test of the model.
+Prediction for templates that were not used in estimation is in all_models.py.
 Usage: python dstudy.py GEN.jsonl [...] [--items complete] [--plot out.png]
 """
 import argparse, itertools, json, os, sys
@@ -43,27 +45,8 @@ def main():
         rho = lambda T: la / (la + (pi + ev) / T)
         r_true = emp[a.T]["r_mean"] / np.sqrt(rho(a.T) * rhoH)
         theory = {T: dict(H=float((la + (pi + ev) / T) / kap), r=float(r_true * np.sqrt(rho(T) * rhoH))) for T in emp}
-        # out-of-sample: components and r_true from templates A (3), predict statistics on held-out templates B (3)
-        sv = []
-        for A in itertools.combinations(range(a.T), a.T // 2):
-            B = [t for t in range(a.T) if t not in A]
-            cA = [decompose(C[q][0][:, list(A)], C[q][1][:, list(A)]) for q in qids]
-            laA, piA, evA = (np.mean([c[k] for c in cA]) for k in ("la", "pi", "ev"))
-            rhoA = lambda T: laA / (laA + (piA + evA) / T)
-            XA = np.concatenate([C[q][0][:, list(A)].mean(1) - C[q][0][:, list(A)].mean() for q in qids])
-            rtA = np.corrcoef(XA, Yh)[0, 1] / np.sqrt(rhoA(len(A)) * rhoH)
-            obs_r1 = np.mean([np.corrcoef(np.concatenate([C[q][0][:, t] - C[q][0][:, t].mean() for q in qids]), Yh)[0, 1] for t in B])
-            obs_h1 = np.mean([np.mean([np.var(C[q][0][:, t], ddof=1) for q in qids]) / kap for t in B])
-            XB = np.concatenate([C[q][0][:, B].mean(1) - C[q][0][:, B].mean() for q in qids])
-            naive_r1A = np.mean([np.corrcoef(np.concatenate([C[q][0][:, t] - C[q][0][:, t].mean() for q in qids]), Yh)[0, 1] for t in A])
-            sv.append([rtA * np.sqrt(rhoA(1) * rhoH), obs_r1, rtA * np.sqrt(rhoA(len(B)) * rhoH), np.corrcoef(XB, Yh)[0, 1],
-                       (laA + piA + evA) / kap, obs_h1, naive_r1A])
-        sv = np.array(sv)
-        print(f"  held-out templates (mean over {len(sv)} splits): r(T=1) pred {sv[:, 0].mean():.3f} obs {sv[:, 1].mean():.3f}; "
-              f"r(T=3) pred {sv[:, 2].mean():.3f} obs {sv[:, 3].mean():.3f}; H(T=1) pred {sv[:, 4].mean():.3f} obs {sv[:, 5].mean():.3f}; "
-              f"\n    per-split |err| of held-out 3-template r: formula {np.abs(sv[:, 2] - sv[:, 3]).mean():.3f} vs naive single-template r {np.abs(sv[:, 6] - sv[:, 3]).mean():.3f}")
         name = os.path.basename(g).replace(".jsonl", "")
-        res[name] = dict(split=sv.tolist(), emp=emp, theory=theory, H_true=float(la / kap), r_true=float(r_true), rho1=float(rho(1)),
+        res[name] = dict(emp=emp, theory=theory, H_true=float(la / kap), r_true=float(r_true), rho1=float(rho(1)),
                          T_for_rho80=float(4 * (pi + ev) / la) if la > 0 else None, n_items=len(qids))
         print(f"== {name} items={len(qids)}  H_true {la / kap:.3f}  r_true {r_true:.3f}  T needed for rho=0.8: {4 * (pi + ev) / la:.1f}")
         for T in emp:
